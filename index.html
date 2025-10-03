@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Y Khoa - Đa Ối</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --background-color: #f0f4f8;
+            --surface-color: #ffffff;
+            --correct-color: #d4edda;
+            --incorrect-color: #f8d7da;
+            --correct-text: #155724;
+            --incorrect-text: #721c24;
+            --text-color: #212529;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%) rotate(-30deg);
+            font-size: clamp(4rem, 15vw, 10rem);
+            color: rgba(0, 123, 255, 0.05);
+            font-weight: 700;
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: clamp(20px, 5vw, 40px);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--background-color);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header .icon {
+            width: 40px;
+            height: 40px;
+        }
+        
+        #quiz-container {
+            margin-bottom: 20px;
+        }
+
+        .question-block {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            background-color: #fdfdfd;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .question-block:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-text {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .options {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .options li {
+            margin-bottom: 10px;
+        }
+
+        .options label {
+            display: block;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .options label:hover {
+            background-color: #f5f5f5;
+            border-color: var(--primary-color);
+        }
+
+        .options input[type="radio"] {
+            display: none;
+        }
+        
+        .options input[type="radio"]:checked + label {
+            background-color: #e7f1ff;
+            border-color: var(--primary-color);
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+        
+        #results-container {
+            display: none;
+            text-align: center;
+        }
+
+        #score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: var(--border-radius);
+            background-color: #e7f1ff;
+            color: var(--primary-color);
+        }
+
+        .result-question {
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+        }
+        
+        .result-question .options li {
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .result-question .options .correct {
+            background-color: var(--correct-color);
+            color: var(--correct-text);
+            border: 1px solid var(--correct-text);
+        }
+        
+        .result-question .options .incorrect {
+            background-color: var(--incorrect-color);
+            color: var(--incorrect-text);
+            border: 1px solid var(--incorrect-text);
+            text-decoration: line-through;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #e9f5ff;
+            border-radius: 6px;
+            font-style: italic;
+            font-size: 0.95rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--background-color);
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="watermark">TEAMDRCAT</div>
+    <div class="container">
+        <header>
+            <h1>
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+        </header>
+
+        <form id="quiz-form">
+            <div id="quiz-container"></div>
+            <button type="submit" class="btn">Nộp bài</button>
+        </form>
+
+        <div id="results-container">
+            <div id="score"></div>
+            <div id="results-details"></div>
+            <button id="retry-btn" class="btn">Làm lại</button>
+        </div>
+
+        <footer>
+            DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Đa ối được định nghĩa khi lượng nước ối nhiều hơn:",
+                options: ["500ml.", "1000ml.", "1500ml.", "2000ml.", "3000ml."],
+                answer: "2000ml.",
+                explanation: "Theo định nghĩa y khoa, đa ối (polyhydramnios) được chẩn đoán khi thể tích nước ối vượt quá 2000ml. Mức nước ối bình thường ở thai đủ tháng là khoảng 800-1000ml."
+            },
+            {
+                question: "Nguyên nhân đa ối có thể là:",
+                options: ["Mẹ bị tiểu đường.", "Teo hẹp thực quản thai nhi.", "Thai vô sọ.", "Câu A, B, C đều đúng.", "Câu B, C đúng."],
+                answer: "Câu A, B, C đều đúng.",
+                explanation: "Đa ối có thể do nhiều nguyên nhân. Mẹ bị tiểu đường làm tăng đường huyết thai nhi, gây đa niệu. Thai nhi bị teo hẹp thực quản hoặc vô sọ sẽ làm giảm hoặc mất khả năng nuốt nước ối, dẫn đến tích tụ."
+            },
+            {
+                question: "Loại dị dạng thai nhi nào sau đây có khả năng gây đa ối nhiều nhất:",
+                options: ["Sứt môi.", "Bất sản sụn.", "Thoát vị của cột sống.", "Phì đại môn vị.", "Đầu nhỏ."],
+                answer: "Thoát vị của cột sống.",
+                explanation: "Thoát vị cột sống (spina bifida) và các dị tật hở của ống thần kinh thường làm rò rỉ dịch não tủy ra khoang ối, kích thích màng ối tăng sản xuất nước ối, là một trong những nguyên nhân phổ biến nhất gây đa ối."
+            },
+            {
+                question: "Dấu hiệu nào sau đây có giá trị giúp chẩn đoán đa ối trong 3 tháng cuối thai kỳ?",
+                options: ["Tử cung căng, có dấu hiệu sóng vỗ.", "Tim thai khó nghe.", "Đoạn dưới tử cung căng.", "Cổ tử cung hé mở sớm, ối căng phồng.", "Tất cả các câu trên đều đúng."],
+                answer: "Tất cả các câu trên đều đúng.",
+                explanation: "Tất cả các dấu hiệu trên đều là triệu chứng lâm sàng của đa ối. Tử cung căng to quá mức, khó nghe tim thai, khó sờ nắn các phần của thai và dấu hiệu sóng vỗ là những biểu hiện điển hình khi lượng nước ối quá nhiều."
+            },
+            {
+                question: "Đa ối thường KHÔNG kèm theo bệnh lý nào sau đây:",
+                options: ["Dị dạng thai", "Bất thường nhiễm sắc thể", "Mẹ bị bệnh tim", "Mẹ suy dinh dưỡng", "Các bệnh lý viêm nhiễm nội mạc tử cung hoặc bánh nhau"],
+                answer: "Mẹ suy dinh dưỡng",
+                explanation: "Mẹ suy dinh dưỡng thường dẫn đến thiểu ối (ít nước ối) do giảm tưới máu tử cung-nhau, ảnh hưởng đến sự phát triển của thai và sản xuất nước ối, chứ không gây đa ối."
+            },
+            {
+                question: "Trên siêu âm, gọi là đa ối khi chỉ số nước ối (AFI) lớn hơn:",
+                options: ["15cm", "20cm", "25cm", "30cm", "35cm"],
+                answer: "25cm",
+                explanation: "Chỉ số nước ối (Amniotic Fluid Index - AFI) là một chỉ số quan trọng trên siêu âm. AFI > 25cm (hoặc 24cm tùy tài liệu) được xem là tiêu chuẩn chẩn đoán đa ối."
+            },
+            {
+                question: "Trong đa ối mãn, các triệu chứng thường có đặc điểm:",
+                options: ["Thường xảy ra vào những tháng cuối của thai kỳ", "Bệnh tiến triển chậm.", "Bệnh nhân thường không khó thở nhiều", "Bệnh nhân dễ thích nghi hơn đa ối cấp", "Các câu trên đều đúng."],
+                answer: "Các câu trên đều đúng.",
+                explanation: "Đa ối mạn tính tiến triển từ từ trong những tháng cuối, do đó cơ thể người mẹ có thời gian thích nghi dần, các triệu chứng như khó thở thường không rầm rộ như trong đa ối cấp."
+            },
+            {
+                question: "Bệnh lý nào sau đây không cần chẩn đoán phân biệt với đa ối:",
+                options: ["Song thai", "Bụng báng", "Nhau tiền đạo", "Khối u buồng trứng"],
+                answer: "Nhau tiền đạo",
+                explanation: "Nhau tiền đạo là tình trạng bánh nhau bám ở vị trí thấp, chẩn đoán dựa vào siêu âm vị trí bánh nhau và không có triệu chứng lâm sàng giống đa ối (tử cung căng to quá mức). Các tình trạng còn lại đều có thể làm bụng to bất thường."
+            },
+            {
+                question: "Triệu chứng nào sau đây của đa ối là không đúng:",
+                options: ["Tử cung căng và lớn nhanh", "Khó nghe tim thai", "Khó sờ thấy các phần của thai nhi", "Chảy máu âm đạo", "Thăm âm đạo thấy đoạn dưới căng phồng"],
+                answer: "Chảy máu âm đạo",
+                explanation: "Chảy máu âm đạo không phải là triệu chứng trực tiếp của đa ối. Đa ối là sự tích tụ quá mức nước ối, gây căng tức tử cung. Chảy máu âm đạo thường liên quan đến các vấn đề khác như nhau tiền đạo, nhau bong non..."
+            },
+            {
+                question: "Đa ối mãn có tỷ lệ nào so với đa ối nói chung:",
+                options: ["65%", "75%", "85%", "95%", "97%"],
+                answer: "95%",
+                explanation: "Đa ối mạn tính là thể lâm sàng phổ biến nhất, chiếm khoảng 95% các trường hợp đa ối, do tiến triển chậm và thường xuất hiện ở giai đoạn muộn của thai kỳ."
+            },
+            {
+                question: "Đa ối KHÔNG kèm theo với bệnh lý sau:",
+                options: ["Não úng thủy", "Thai già tháng", "Thai vô sọ", "Mẹ mắc bệnh đái đường", "Đa thai"],
+                answer: "Thai già tháng",
+                explanation: "Thai già tháng (thai quá ngày dự sinh) thường đi kèm với tình trạng thiểu ối do bánh nhau bị lão hóa, giảm chức năng, dẫn đến giảm sản xuất nước ối."
+            },
+            {
+                question: "Để chẩn đoán đa ối, siêu âm đo chỉ số ối thấy góc sâu nhất khi:",
+                options: ["> 50 mm.", "> 100 mm.", "> 150 mm.", "> 200 mm."],
+                answer: "> 100 mm.",
+                explanation: "Đây là một tiêu chuẩn khác trên siêu âm để chẩn đoán đa ối, đó là đo khoang ối sâu nhất (Maximum Vertical Pocket - MVP). Khi MVP > 8cm (80mm) được xem là đa ối, và >10cm (100mm) là đa ối nặng."
+            },
+            {
+                question: "Dấu hiệu có giá trị nhất để chẩn đoán đa ối:",
+                options: ["Thăm khám lâm sàng.", "Siêu âm.", "Chụp Xquang.", "Chọc hút nước ối."],
+                answer: "Siêu âm.",
+                explanation: "Siêu âm là phương pháp cận lâm sàng 'tiêu chuẩn vàng' để chẩn đoán xác định đa ối, cho phép đo lường khách quan lượng nước ối (qua AFI, MVP) và giúp tìm nguyên nhân (dị tật thai)."
+            },
+            { question: "Đa ối có nguy cơ gây 'Ối vỡ non, ối vỡ sớm'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Tử cung quá căng do lượng ối lớn làm tăng áp lực lên màng ối, khiến màng ối dễ bị vỡ trước khi có chuyển dạ (ối vỡ non) hoặc sớm trong chuyển dạ." },
+            { question: "Đa ối có nguy cơ gây 'Chuyển dạ kéo dài'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Tử cung bị căng giãn quá mức do đa ối có thể dẫn đến các cơn co tử cung yếu, không hiệu quả, làm cho cuộc chuyển dạ bị kéo dài." },
+            { question: "Đa ối có nguy cơ gây 'Rau tiền đạo'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Mặc dù không phải là biến chứng trực tiếp, nhưng có sự liên quan. Tử cung lớn và căng có thể ảnh hưởng đến vị trí bám của bánh rau." },
+            { question: "Đa ối có nguy cơ gây 'Thai quá ngày sinh'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Ngược lại, đa ối là một yếu tố nguy cơ gây sinh non do tử cung quá căng, dễ khởi phát chuyển dạ sớm." },
+            { question: "Đa ối có nguy cơ gây 'Dễ đờ liệt tử cung sau đẻ'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Tử cung bị căng giãn quá mức trong một thời gian dài do đa ối sẽ khó co hồi lại tốt sau khi sinh, dẫn đến nguy cơ cao bị đờ tử cung và băng huyết sau sinh." },
+            { question: "Dấu hiệu của đa ối cấp là 'Tử cung to nhanh, có dấu hiệu sóng vỗ'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Đây là triệu chứng điển hình. Trong đa ối cấp, nước ối tăng lên rất nhanh trong vài ngày, làm tử cung to lên nhanh chóng và khi khám có thể cảm nhận được dấu hiệu sóng vỗ." },
+            { question: "Dấu hiệu của đa ối cấp là 'Tim thai nghe xa xăm'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Lượng nước ối quá nhiều tạo thành một lớp đệm dày giữa thành bụng của mẹ và thai nhi, khiến cho việc nghe tim thai bằng ống nghe thông thường trở nên khó khăn." },
+            { question: "Dấu hiệu của đa ối cấp là 'Ra máu âm đạo'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Ra máu âm đạo không phải là triệu chứng của đa ối. Nó gợi ý các bệnh lý khác như nhau tiền đạo, dọa sinh non, nhau bong non..." },
+            { question: "Dấu hiệu của đa ối cấp là 'Đoạn dưới tử cung căng dãn'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Áp lực lớn từ lượng nước ối nhiều sẽ tác động lên toàn bộ tử cung, bao gồm cả đoạn dưới, làm cho đoạn này căng và giãn ra." },
+            { question: "Dấu hiệu của đa ối cấp là 'Bạch cầu tăng cao'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Tăng bạch cầu là dấu hiệu của tình trạng nhiễm trùng, không phải là triệu chứng đặc hiệu của đa ối." },
+            { question: "Dấu hiệu X quang của đa ối là 'Bóng thai mờ'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Trên phim X-quang (hiện không còn dùng), thuật ngữ 'bóng thai mờ' không phải là một dấu hiệu chẩn đoán chính xác. Các dấu hiệu rõ ràng hơn là bóng tử cung to và tư thế của thai." },
+            { question: "Dấu hiệu X quang của đa ối là 'Bóng tử cung to hơn bình thường'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Đây là một dấu hiệu hiển nhiên. Lượng nước ối tăng bất thường sẽ làm cho kích thước tổng thể của tử cung lớn hơn nhiều so với tuổi thai tương ứng." },
+            { question: "Dấu hiệu X quang của đa ối là 'Các chi của thai nhi ở tư thế duỗi thoải mái'.", options: ["Đúng", "Sai"], answer: "Đúng", explanation: "Khi khoang ối rộng rãi, thai nhi có nhiều không gian để cử động và các chi thường ở tư thế duỗi ra thoải mái, thay vì tư thế gập gọn như bình thường." },
+            { question: "Dấu hiệu X quang của đa ối là 'Vôi hóa bánh rau'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Vôi hóa bánh nhau là dấu hiệu của sự trưởng thành hoặc lão hóa của bánh nhau, thường liên quan đến tình trạng thiểu ối hơn là đa ối." },
+            { question: "Dấu hiệu X quang của đa ối là 'Có hình ảnh Spalding'.", options: ["Đúng", "Sai"], answer: "Sai", explanation: "Dấu hiệu Spalding (xương sọ chồng lên nhau) là một dấu hiệu của thai chết lưu, không phải là dấu hiệu của đa ối." },
+            {
+                question: "Đa ối KHÔNG thường đi kèm với các bệnh lý sau:",
+                options: ["Teo thận thai nhi.", "Teo thực quản thai nhi.", "Thai vô sọ.", "Mẹ bị bệnh tiểu đường.", "Song thai một trứng."],
+                answer: "Teo thận thai nhi.",
+                explanation: "Teo thận hoặc bất sản thận ở thai nhi sẽ dẫn đến việc không sản xuất được nước tiểu (thành phần chính của nước ối), gây ra tình trạng vô ối hoặc thiểu ối, chứ không phải đa ối."
+            },
+            {
+                question: "Trong đa ối, chụp X quang sẽ thấy:",
+                options: ["Bóng xương thai mờ.", "Bóng tử cung to hơn bình thường.", "Các chi của thai nhi bung ra trong một tư thế rất thoải mái.", "Đầu thai nhi nhỏ hơn so với tuổi thai."],
+                answer: "Các chi của thai nhi bung ra trong một tư thế rất thoải mái.",
+                explanation: "Lượng nước ối nhiều tạo ra một không gian rộng lớn trong buồng tử cung, cho phép thai nhi cử động tự do và các chi thường ở tư thế duỗi thay vì gập gọn."
+            },
+            {
+                question: "Trong đa ối, có chỉ định chọc rút bớt nước ối khi có triệu chứng nào?",
+                options: ["Bề cao tử cung trên 35cm.", "Khi sản phụ bị khó thở nhiều.", "Khi tim thai không nghe rõ.", "Đoạn dưới tử cung căng cứng.", "Có dấu hiệu sóng vỗ."],
+                answer: "Khi sản phụ bị khó thở nhiều.",
+                explanation: "Chọc ối điều trị được chỉ định khi đa ối gây ra các triệu chứng nghiêm trọng cho mẹ, đặc biệt là khó thở hoặc đau bụng dữ dội do tử cung quá căng chèn ép vào cơ hoành."
+            },
+            {
+                question: "Xét nghiệm cận lâm sàng nào sau đây không cần thiết trong chẩn đoán nguyên nhân đa ối?",
+                options: ["VDRL.", "Nhóm máu.", "Alpha- foeto- protein.", "Đường huyết.", "Urê huyết."],
+                answer: "Urê huyết.",
+                explanation: "Xét nghiệm urê huyết của mẹ không cung cấp thông tin hữu ích để chẩn đoán nguyên nhân đa ối. Các xét nghiệm khác như đường huyết (tìm tiểu đường), AFP (dị tật ống thần kinh) đều có giá trị."
+            },
+            {
+                question: "Biến chứng nào sau đây KHÔNG phải trực tiếp do đa ối?",
+                options: ["Vỡ ối non.", "Chuyển dạ kéo dài.", "Sa dây rốn.", "Nhau tiền đạo.", "Nhau bong non."],
+                answer: "Nhau tiền đạo.",
+                explanation: "Nhau tiền đạo là một vấn đề về vị trí bám của bánh nhau, không phải là hậu quả trực tiếp của việc có quá nhiều nước ối. Các biến chứng còn lại đều có thể xảy ra do áp lực tử cung tăng cao."
+            },
+            {
+                question: "Đa ối là do nguyên nhân nào sau đây:",
+                options: ["Do các bất thường nhiễm sắc thể", "Do sự sản xuất nước ối quá mức", "Do rối loạn tái hấp thu nước ối", "A, B, C đúng", "B, C đúng"],
+                answer: "A, B, C đúng",
+                explanation: "Đa ối xảy ra khi có sự mất cân bằng giữa quá trình sản xuất và tái hấp thu nước ối. Các dị tật do bất thường NST có thể là nguyên nhân gốc rễ gây ra sự mất cân bằng này."
+            },
+            {
+                question: "Trong các hình thái lâm sàng của đa ối có các đặc điểm sau:",
+                options: ["Đa ối cấp ít gặp hơn dạng bán cấp", "Đa ối cấp thường xảy ra vào tuần thứ 16-20 của thai kỳ", "Đa ối cấp thường gây chuyển dạ trước tuần thứ 28 của thai kỳ", "Câu A, B và C đúng", "Câu A, B và C sai"],
+                answer: "Câu A, B và C đúng",
+                explanation: "Đa ối cấp (tiến triển nhanh) hiếm gặp hơn đa ối mạn (tiến triển chậm). Nó thường xuất hiện sớm hơn (tuần 16-20) và do mức độ căng tức đột ngột, nó thường dẫn đến chuyển dạ sinh non trước tuần 28."
+            },
+            {
+                question: "Trong các triệu chứng nào sau đây, triệu chứng nào là triệu chứng chủ yếu của đa ối cấp tính:",
+                options: ["Tử cung căng cứng và ấn đau", "Khó sờ các phần thai nhi", "Tim thai khó nghe", "Tử cung to nhanh chèn ép gây khó thở", "Phù và giãn tĩnh mạch chi dưới"],
+                answer: "Tử cung to nhanh chèn ép gây khó thở",
+                explanation: "Triệu chứng nổi bật và gây khó chịu nhất của đa ối cấp là tử cung to lên rất nhanh, chèn ép mạnh vào cơ hoành gây khó thở nghiêm trọng cho sản phụ."
+            },
+            {
+                question: "Trong các xét nghiệm cận lâm sàng sau đây, xét nghiệm nào hữu ích trong chẩn đoán đa ối:",
+                options: ["Siêu âm", "X quang", "Đánh giá nồng độ Feto protein trong nước ối", "Các xét nghiệm tìm bệnh nguyên như: giang mai, toxoplasmosis", "Chụp cộng hưởng từ"],
+                answer: "Siêu âm",
+                explanation: "Siêu âm là công cụ hữu ích nhất. Nó không chỉ xác định chẩn đoán đa ối một cách khách quan qua chỉ số AFI, MVP mà còn giúp khảo sát hình thái học thai nhi để tìm nguyên nhân."
+            },
+            {
+                question: "Gây chuyển dạ sinh trong đa ối, có các điểm cần chú ý sau:",
+                options: ["Cơn co tử cung thường yếu.", "Khi bấm ối chú ý cố định ngôi thai và đề phòng sa dây rốn", "Nguy cơ nhiễm trùng ối", "Nguy cơ chảy máu sau sinh", "Câu A, B, D đúng"],
+                answer: "Câu A, B, D đúng",
+                explanation: "Trong đa ối, tử cung bị căng giãn nên cơn co thường yếu (A). Khi bấm ối, nước ối chảy ra ào ạt có thể làm sa dây rốn (B). Tử cung co hồi kém sau sinh làm tăng nguy cơ chảy máu (D)."
+            },
+            {
+                question: "Điều khác biệt rõ nhất giữa đa ối mãn và cấp là:",
+                options: ["Đa ối mãn thường xảy ra trong 3 tháng cuối, đa ối cấp thường xảy ra trong 3 tháng giữa", "Trong đa ối cấp, triệu chứng khó thở thường nặng hơn trong đa ối mãn.", "Nguyên nhân gây đa ối mãn có thể do bệnh của mẹ, còn nguyên nhân đa ối cấp hầu như do song thai một trứng hoặc dị dạng thai.", "Tiên lượng do thai trong đa ối mãn thường tốt hơn trong đa ối cấp.", "Tỉ lệ phải chấm dứt thai kỳ trong đa ối mãn thường cao hơn trong đa ối cấp."],
+                answer: "Trong đa ối cấp, triệu chứng khó thở thường nặng hơn trong đa ối mãn.",
+                explanation: "Đây là điểm khác biệt cốt lõi về lâm sàng. Do nước ối tăng đột ngột trong đa ối cấp, cơ thể người mẹ không kịp thích nghi, dẫn đến các triệu chứng cơ năng (đặc biệt là khó thở) rất rầm rộ và nặng nề."
+            },
+            {
+                question: "Chọc ối trong điều trị đa ối biến chứng thường gặp nhất là:",
+                options: ["Chuyển dạ sinh non", "Vỡ ối", "Rau bong non", "Chảy máu nhau thai", "Tắc mạch ối"],
+                answer: "Chuyển dạ sinh non",
+                explanation: "Việc chọc kim vào buồng ối và rút bớt nước ối có thể kích thích màng ối, gây ra các cơn co tử cung và dẫn đến chuyển dạ sinh non. Đây là biến chứng cần được theo dõi sát sao nhất."
+            }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const resultsDetails = document.getElementById('results-details');
+        const retryBtn = document.getElementById('retry-btn');
+        
+        let shuffledQuestions = [];
+        let userAnswers = {};
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+            quizContainer.innerHTML = '';
+            
+            shuffledQuestions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.classList.add('question-block');
+                
+                const questionText = document.createElement('p');
+                questionText.classList.add('question-text');
+                questionText.innerHTML = `${index + 1}. ${q.question}`;
+                questionBlock.appendChild(questionText);
+                
+                const optionsList = document.createElement('ul');
+                optionsList.classList.add('options');
+                
+                q.options.forEach((option, optionIndex) => {
+                    const optionItem = document.createElement('li');
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'radio';
+                    radioInput.name = `question-${index}`;
+                    radioInput.id = `q${index}-option${optionIndex}`;
+                    radioInput.value = option;
+                    
+                    const optionLabel = document.createElement('label');
+                    optionLabel.htmlFor = `q${index}-option${optionIndex}`;
+                    optionLabel.textContent = option;
+                    
+                    optionItem.appendChild(radioInput);
+                    optionItem.appendChild(optionLabel);
+                    optionsList.appendChild(optionItem);
+                });
+                
+                questionBlock.appendChild(optionsList);
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+        
+        function showResults() {
+            let score = 0;
+            userAnswers = {};
+            
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+                userAnswers[index] = userAnswer;
+                
+                if (userAnswer === q.answer) {
+                    score++;
+                }
+            });
+            
+            scoreElement.textContent = `Bạn đã trả lời đúng ${score} trên ${shuffledQuestions.length} câu.`;
+            
+            resultsDetails.innerHTML = '';
+            shuffledQuestions.forEach((q, index) => {
+                const resultBlock = document.createElement('div');
+                resultBlock.classList.add('result-question');
+                
+                resultBlock.innerHTML = `<p class="question-text">${index + 1}. ${q.question}</p>`;
+                
+                const optionsList = document.createElement('ul');
+                optionsList.classList.add('options');
+                
+                const userAnswer = userAnswers[index];
+                
+                q.options.forEach(option => {
+                    const li = document.createElement('li');
+                    li.textContent = option;
+                    
+                    if (option === q.answer) {
+                        li.classList.add('correct');
+                        li.textContent += ' (Đáp án đúng)';
+                    } else if (option === userAnswer) {
+                        li.classList.add('incorrect');
+                        li.textContent += ' (Bạn chọn)';
+                    }
+                    
+                    optionsList.appendChild(li);
+                });
+                
+                resultBlock.appendChild(optionsList);
+                
+                if (q.explanation) {
+                    const explanation = document.createElement('div');
+                    explanation.classList.add('explanation');
+                    explanation.innerHTML = `<strong>Giải thích:</strong> ${q.explanation}`;
+                    resultBlock.appendChild(explanation);
+                }
+                
+                resultsDetails.appendChild(resultBlock);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            quizForm.style.display = 'none';
+            resultsContainer.style.display = 'block';
+        }
+
+        quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            showResults();
+        });
+        
+        retryBtn.addEventListener('click', () => {
+             window.scrollTo({ top: 0, behavior: 'smooth' });
+             resultsContainer.style.display = 'none';
+             quizForm.style.display = 'block';
+             loadQuiz();
+        });
+        
+        // Initial load
+        loadQuiz();
+    </script>
+</body>
+</html>
+
